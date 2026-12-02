@@ -61,10 +61,19 @@ int main() {
     checkHelper(book4.bestBid().has_value() && book4.bestBid().value() == order8.price, "Price does not eq price");
     checkHelper(book4.hasOrder(order8.id), "No ID");
 
+    // test5 - testing cancel function.
+    Book book5;
+    Order order9 = {9, 10000, 10, true};
+    Order order10 ={10, 11000, 6, false};
 
+    book5.addLimitOrder(order9);
+    book5.addLimitOrder(order10);
 
+    book5.cancel(order9.id);
+    book5.cancel(order10.id);
 
+    checkHelper(!book5.hasOrder(order9.id),  "Has ID");
+    checkHelper(!book5.hasOrder(order10.id), "Has ID");
 
     return failure;
 }
-

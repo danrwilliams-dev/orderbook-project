@@ -121,3 +121,35 @@ std::vector<Trade> Book::addLimitOrder(Order order) {
     
     return trades;
 }
+
+bool Book::cancel(int orderID) {
+    auto it = orderLocations.find(orderID);
+    if (it == orderLocations.end()) {
+        return false;
+    }
+    
+    const auto& location = it->second;
+    if (location.location->isBuy) {
+        auto level = bids.find(location.price);
+
+        level->second.erase(location.location);
+        if (level->second.empty()) {
+            bids.erase(level);
+        }
+
+        orderLocations.erase(it);
+    }
+    else if (!location.location->isBuy) {
+        auto level = asks.find(location.price);
+
+        level->second.erase(location.location);
+        if (level->second.empty()) {
+            asks.erase(level);
+        }
+
+        orderLocations.erase(it);
+    }
+    
+    return true;
+
+}
