@@ -7,3 +7,7 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 
 add_executable(orderbook src/main.cpp src/book.cpp)
 target_include_directories(orderbook PRIVATE include)
+
+add_executable(book_tests src/book.cpp tests/test_book.cpp)
+target_include_directories(book_tests PRIVATE include)
+
