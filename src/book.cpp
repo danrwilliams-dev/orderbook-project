@@ -1,4 +1,6 @@
 #include <orderbook/Book.hpp>
+#include <limits>
+
 namespace {
     
     int tradeCalculation(Order& order, Order& orderFront) {
@@ -60,6 +62,9 @@ void Book::restOrder(Order order) {
 
 std::vector<Trade> Book::addLimitOrder(Order order) {
     std::vector<Trade> trades;
+    if (order.price < 0 || order.units <= 0) {
+        return trades;
+    }
     if (order.isBuy) {  
         while (order.units != 0 && !asks.empty() 
                && order.price >= asks.begin()->first) {
@@ -86,7 +91,7 @@ std::vector<Trade> Book::addLimitOrder(Order order) {
 
         }
         restOrder(order);
-        
+        return trades;
     }
 
     if (!order.isBuy) {  
@@ -115,11 +120,8 @@ std::vector<Trade> Book::addLimitOrder(Order order) {
 
         }  
         restOrder(order);
-        
+        return trades;
     }
-    
-    
-    return trades;
 }
 
 bool Book::cancel(int orderID) {

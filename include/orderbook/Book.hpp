@@ -9,6 +9,7 @@
 #include <vector>
 #include <list>
 #include <iterator>
+#include <limits>
 
 struct OrderLocation {
     int price;
