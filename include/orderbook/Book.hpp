@@ -21,6 +21,7 @@ public:
     std::vector<Trade> marketOrder(Order order);
     std::optional<int> bestBid() const;
     std::optional<int> bestAsk() const;
+    bool hasOrder(int orderID) const;
     bool cancel(int orderID);
 
 private:
