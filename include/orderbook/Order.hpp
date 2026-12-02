@@ -1,3 +1,5 @@
+#pragma once
+
 struct Order {
     int id;
     int price;
