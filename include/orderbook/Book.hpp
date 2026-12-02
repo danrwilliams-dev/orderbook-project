@@ -23,6 +23,8 @@ public:
     std::optional<int> bestAsk() const;
     bool hasOrder(int orderID) const;
     bool cancel(int orderID);
+    void restOrder(Order order);
+
 
 private:
     std::map<int, std::list<Order>, std::greater<int>> bids;

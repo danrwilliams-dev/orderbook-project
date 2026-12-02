@@ -1,4 +1,23 @@
 #include <orderbook/Book.hpp>
+namespace {
+    
+    int tradeCalculation(Order& order, Order& orderFront) {
+    int tradeQuantity;
+
+    if (order.units >= orderFront.units) {
+        tradeQuantity = orderFront.units;
+    }
+    else {
+        tradeQuantity = order.units;
+    }
+
+    order.units -= tradeQuantity;
+    orderFront.units -= tradeQuantity;
+
+    return tradeQuantity;
+}
+
+}
 
 bool Book::hasOrder(int orderID) const {
     return (orderLocations.count(orderID) == 1);
@@ -17,6 +36,28 @@ std::optional<int> Book::bestAsk() const {
     }
         return asks.begin()->first;
 }
+
+void Book::restOrder(Order order) {
+    if (order.units > 0) {
+
+        if (order.isBuy) { 
+                auto& level = bids[order.price];
+                level.push_back(order);
+
+                auto it = std::prev(level.end());
+                orderLocations[order.id] = OrderLocation{order.price, it};
+                }
+        else { 
+                auto& level = asks[order.price];
+                level.push_back(order);
+
+                auto it = std::prev(level.end());
+                orderLocations[order.id] = OrderLocation{order.price, it};
+                }
+        }
+} 
+
+
 std::vector<Trade> Book::addLimitOrder(Order order) {
     std::vector<Trade> trades;
     if (order.isBuy) {  
@@ -24,16 +65,7 @@ std::vector<Trade> Book::addLimitOrder(Order order) {
                && order.price >= asks.begin()->first) {
             
             auto& orders = asks.begin()->second;
-            int tradeQuantity;
-            if (order.units >= orders.front().units) {
-                tradeQuantity = orders.front().units;
-            }
-            else {
-                tradeQuantity = order.units;
-            }
-
-            order.units -= tradeQuantity;
-            orders.front().units -= tradeQuantity;
+            int tradeQuantity = tradeCalculation(order, orders.front());
             
             Trade newTrade = {
                 order.id,
@@ -53,13 +85,8 @@ std::vector<Trade> Book::addLimitOrder(Order order) {
             }
 
         }
-        if (order.units > 0) {
-                auto& level = bids[order.price];
-                level.push_back(order);
-
-                auto it = std::prev(level.end());
-                orderLocations[order.id] = OrderLocation{order.price, it};
-            }
+        restOrder(order);
+        
     }
 
     if (!order.isBuy) {  
@@ -67,16 +94,7 @@ std::vector<Trade> Book::addLimitOrder(Order order) {
                && order.price <= bids.begin()->first) {
             
             auto& orders = bids.begin()->second;
-            int tradeQuantity;
-            if (order.units >= orders.front().units) {
-                tradeQuantity = orders.front().units;
-            }
-            else {
-                tradeQuantity = order.units;
-            }
-
-            order.units -= tradeQuantity;
-            orders.front().units -= tradeQuantity;
+            int tradeQuantity = tradeCalculation(order, orders.front());
             
             Trade newTrade = {
                 orders.front().id,
@@ -95,14 +113,9 @@ std::vector<Trade> Book::addLimitOrder(Order order) {
                 bids.erase(bids.begin());
             }
 
-        }
-        if (order.units > 0) {
-                auto& level = asks[order.price];
-                level.push_back(order);
-
-                auto it = std::prev(level.end());
-                orderLocations[order.id] = OrderLocation{order.price, it};
-            }
+        }  
+        restOrder(order);
+        
     }
     
     
