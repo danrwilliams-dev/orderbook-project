@@ -94,7 +94,7 @@ std::vector<Trade> Book::addLimitOrder(Order order) {
         return trades;
     }
 
-    if (!order.isBuy) {  
+    else {  
         while (order.units != 0 && !bids.empty() 
                && order.price <= bids.begin()->first) {
             
@@ -124,6 +124,65 @@ std::vector<Trade> Book::addLimitOrder(Order order) {
     }
 }
 
+std::vector<Trade> Book::marketOrder(Order order) {
+    std::vector<Trade> trades;
+    if (order.units <= 0) {
+        return trades;
+    }
+    if (order.isBuy) {  
+        while (order.units != 0 && !asks.empty()) {
+            
+            auto& orders = asks.begin()->second;
+            int tradeQuantity = tradeCalculation(order, orders.front());
+            
+            Trade newTrade = {
+                order.id,
+                orders.front().id,
+                asks.begin()->first, 
+                tradeQuantity
+            };
+            trades.push_back(newTrade);
+            
+            if (orders.front().units == 0) {
+                auto id = orders.front().id;
+                orderLocations.erase(id);
+                orders.pop_front();
+            }
+            if (orders.empty()) {
+                asks.erase(asks.begin());
+            }
+
+        }
+        return trades;
+    }
+
+    else {  
+        while (order.units != 0 && !bids.empty()) {
+            
+            auto& orders = bids.begin()->second;
+            int tradeQuantity = tradeCalculation(order, orders.front());
+            
+            Trade newTrade = {
+                orders.front().id,
+                order.id,
+                bids.begin()->first, 
+                tradeQuantity
+            };
+            trades.push_back(newTrade);
+            
+            if (orders.front().units == 0) {
+                auto id = orders.front().id;
+                orderLocations.erase(id);
+                orders.pop_front();
+            }
+            if (orders.empty()) {
+                bids.erase(bids.begin());
+            }
+
+        }  
+        return trades;
+    }
+}
 bool Book::cancel(int orderID) {
     auto it = orderLocations.find(orderID);
     if (it == orderLocations.end()) {
