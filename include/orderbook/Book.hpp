@@ -9,7 +9,6 @@
 #include <vector>
 #include <list>
 #include <iterator>
-#include <limits>
 
 struct OrderLocation {
     int price;
@@ -24,13 +23,15 @@ public:
     std::optional<int> bestAsk() const;
     bool hasOrder(int orderID) const;
     bool cancel(int orderID);
-    void restOrder(Order order);
+    
 
 
 private:
     std::map<int, std::list<Order>, std::greater<int>> bids;
     std::map<int, std::list<Order>> asks;
     std::unordered_map<int, OrderLocation> orderLocations;
+    void match(Order& order, bool isLimit, std::vector<Trade>& trades);
+    void restOrder(Order order);
 };
 
 
