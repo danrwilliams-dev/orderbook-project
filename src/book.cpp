@@ -118,7 +118,7 @@ void Book::match(Order& order, bool isLimit, std::vector<Trade>& trades) {
 
 std::vector<Trade> Book::addLimitOrder(Order order) {
     std::vector<Trade> trades;
-    if (order.price < 0 || order.units <= 0) {
+    if (order.price <= 0 || order.units <= 0 || hasOrder(order.id)) {
         return trades;
     }
         match(order, true, trades);
@@ -141,21 +141,21 @@ bool Book::cancel(int orderID) {
         return false;
     }
     
-    const auto& location = it->second;
-    if (location.location->isBuy) {
-        auto level = bids.find(location.price);
+    const auto& loc = it->second;
+    if (loc.location->isBuy) {
+        auto level = bids.find(loc.price);
 
-        level->second.erase(location.location);
+        level->second.erase(loc.location);
         if (level->second.empty()) {
             bids.erase(level);
         }
 
         orderLocations.erase(it);
     }
-    else if (!location.location->isBuy) {
-        auto level = asks.find(location.price);
+    else if (!loc.location->isBuy) {
+        auto level = asks.find(loc.price);
 
-        level->second.erase(location.location);
+        level->second.erase(loc.location);
         if (level->second.empty()) {
             asks.erase(level);
         }
